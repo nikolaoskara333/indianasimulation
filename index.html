@@ -19,23 +19,39 @@ button,.card{display:block;width:100%;box-sizing:border-box;margin-top:12px;padd
   <input id="pw" type="password" autocomplete="current-password" placeholder="Password" autofocus>
   <button type="submit" id="btn">Enter</button><div class="err" id="err"></div></form>
  <div class="box" id="menu"><h1>Skotidakis Indiana</h1><p>Choose a simulation</p>
-  <a class="card wait" id="plant" target="_blank" rel="noopener">Plant simulation and layout</a>
-  <a class="card wait" id="cold-store" target="_blank" rel="noopener">Cold store simulation</a>
-  <div class="err" id="err2"></div></div>
+  <a class="card wait" id="plant" target="_blank" rel="opener">Plant simulation and layout</a>
+  <a class="card wait" id="cold-store" target="_blank" rel="opener">Cold store simulation</a>
+  <div class="err" id="err2" style="color:#9fe0bd"></div></div>
 </div>
 <script>
-var M={"s": "feBb+BFl253FFZf7nzVRBQ==", "n": 310000, "chk": {"i": "ST1w28wosaXlRZgn", "c": "nAFN6HUkO8UMJozMyw7SQomG"}};
+var M={"s": "nyfxpozhYRNH1kEstyqQrA==", "n": 310000, "chk": {"i": "Zar2725+2yP0RpdX", "c": "3yXA588JRPt6RvXW3K5o+9CR"}};
 function b(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
 function dec(key,o){return crypto.subtle.decrypt({name:"AES-GCM",iv:b(o.i)},key,b(o.c))}
-async function load(key,name){
-  var el=document.getElementById(name),label=el.textContent;el.textContent="Loading "+label.toLowerCase()+"…";
-  try{
-    var o=await (await fetch(name+".json",{cache:"no-cache"})).json();
-    var pt=await dec(key,o);
-    el.href=URL.createObjectURL(new Blob([pt],{type:"text/html"}));
-    el.classList.remove("wait");el.textContent=label;
-  }catch(x){el.textContent=label+" (failed to load, refresh the page)"}
+var KEY=null,VER={};
+function base(){return location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"")}
+async function build(name){
+  var o=await (await fetch(name+".json?t="+Date.now(),{cache:"no-store"})).json();
+  var h=new TextDecoder().decode(await dec(KEY,o)).split("__SIMBASE__").join(base());
+  return URL.createObjectURL(new Blob([h],{type:"text/html"}));
 }
+async function load(name){
+  var el=document.getElementById(name),label=el.dataset.label||(el.dataset.label=el.textContent);
+  el.classList.add("wait");el.textContent="Loading "+label.toLowerCase()+"…";
+  try{var u=await build(name);if(el.href&&el.href.indexOf("blob:")===0)URL.revokeObjectURL(el.href);
+    el.href=u;el.classList.remove("wait");el.textContent=label;return u}
+  catch(x){el.textContent=label+" (failed to load, refresh the page)"}
+}
+async function versions(){try{return await (await fetch("version.json?t="+Date.now(),{cache:"no-store"})).json()}catch(x){return null}}
+async function poll(){
+  var j=await versions();if(!j)return;
+  for(var n in j){if(VER[n]&&VER[n]!==j[n]){await load(n);document.getElementById("err2").textContent="The "+document.getElementById(n).dataset.label.toLowerCase()+" was just updated."}VER[n]=j[n]}
+}
+window.addEventListener("message",async function(ev){
+  if(ev.origin!==location.origin||!ev.data||!ev.data.simUpdate||!KEY)return;
+  var n=ev.data.simUpdate;if(!document.getElementById(n))return;
+  var u=await load(n);var j=await versions();if(j)VER=j;
+  if(u&&ev.source){try{ev.source.location.href=u}catch(x){}}
+});
 document.getElementById("f").addEventListener("submit",async function(ev){
   ev.preventDefault();
   var e=document.getElementById("err"),btn=document.getElementById("btn");
@@ -47,6 +63,6 @@ document.getElementById("f").addEventListener("submit",async function(ev){
     await dec(key,M.chk);
   }catch(x){btn.disabled=false;btn.textContent="Enter";e.textContent="Wrong password. Please try again.";return}
   document.getElementById("f").style.display="none";document.getElementById("menu").style.display="block";
-  load(key,"plant");load(key,"cold-store");
+  KEY=key;VER=(await versions())||{};load("plant");load("cold-store");setInterval(poll,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)poll()});
 });
 </script></body></html>
