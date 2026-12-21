@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Skotidakis Indiana Simulations</title>
+<style>
+html,body{margin:0;height:100%;background:#13242e;color:#e8efe9;font:16px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
+.wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+form,.menu{background:#1c3340;border-radius:14px;padding:28px;width:100%;max-width:360px;box-shadow:0 10px 30px #0006}
+h1{font-size:20px;margin:0 0 6px}p{margin:0 0 18px;color:#a9bcc4}
+input{width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #3d5866;background:#0f1d25;color:#fff;font-size:16px}
+button,.card{display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:12px;border:0;border-radius:8px;background:#4fae7f;color:#fff;font-size:16px;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
+.err{color:#ff8a80;min-height:20px;margin-top:10px;font-size:14px}
+</style></head><body>
+<div class="wrap" id="root"><form id="f"><h1>Skotidakis Indiana Simulations</h1><p>Enter the password to continue.</p>
+<input id="pw" type="password" autocomplete="current-password" placeholder="Password" autofocus>
+<button type="submit" id="btn">Enter</button><div class="err" id="err"></div></form></div>
+<script>
+var P={"s": "rv468FZ1vE3HF1mxUV+VTA==", "i": "vK+f16Rf2DaGTdhJ", "c": "+AyAnMGOB4WNEvbYzlGVeHmYSj7lyNdvnBOg1Bg2mcahignJHLKLLIGwbaYdwh3NtkX/zCWA2TS/jHaz+pW+V7b6b8yZUUYyYF5cl7Fz1gXzcwLUNzOgMmNr6mYs914HNV9wiDc32CNbV3q8kD/nySTpVWIfqvZZTjk5jsnRH42IASHi3+95uwR7Dx6KedZt5iMh8ucWy+Nt7NOZVI19SVcy1XiyX+PI1WJG/Lf71kGM2AeU30Xf4jcZoRKQa9xqcKn5RQaZ4dSl5LSKz/vIbu88cN8YNfwHuQ==", "n": 310000},MODE="menu",K="skotidakis-sim-pw";
+function b(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+async function open_(pw){
+  var km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b(P.s),iterations:P.n,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+  var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b(P.i)},key,b(P.c));
+  return new TextDecoder().decode(pt);
+}
+async function go(pw,quiet){
+  var e=document.getElementById("err"),btn=document.getElementById("btn");
+  btn.disabled=true;btn.textContent="Opening…";
+  try{
+    var h=await open_(pw);
+    try{sessionStorage.setItem(K,pw)}catch(x){}
+    if(MODE==="menu"){document.getElementById("root").innerHTML=h}
+    else{document.open();document.write(h);document.close()}
+  }catch(x){
+    try{sessionStorage.removeItem(K)}catch(y){}
+    btn.disabled=false;btn.textContent="Enter";
+    if(!quiet)e.textContent="Wrong password. Please try again.";
+  }
+}
+document.getElementById("f").addEventListener("submit",function(ev){ev.preventDefault();go(document.getElementById("pw").value,false)});
+var saved=null;try{saved=sessionStorage.getItem(K)}catch(x){}
+if(saved)go(saved,true);
+</script></body></html>
