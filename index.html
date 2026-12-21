@@ -6,39 +6,47 @@
 <style>
 html,body{margin:0;height:100%;background:#13242e;color:#e8efe9;font:16px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
 .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
-form,.menu{background:#1c3340;border-radius:14px;padding:28px;width:100%;max-width:360px;box-shadow:0 10px 30px #0006}
+.box{background:#1c3340;border-radius:14px;padding:28px;width:100%;max-width:380px;box-shadow:0 10px 30px #0006}
 h1{font-size:20px;margin:0 0 6px}p{margin:0 0 18px;color:#a9bcc4}
 input{width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #3d5866;background:#0f1d25;color:#fff;font-size:16px}
-button,.card{display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:12px;border:0;border-radius:8px;background:#4fae7f;color:#fff;font-size:16px;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
+button,.card{display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:14px;border:0;border-radius:8px;background:#4fae7f;color:#fff;font-size:16px;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
+.card.wait{background:#3d5866;pointer-events:none}
 .err{color:#ff8a80;min-height:20px;margin-top:10px;font-size:14px}
+#menu{display:none}
 </style></head><body>
-<div class="wrap" id="root"><form id="f"><h1>Skotidakis Indiana Simulations</h1><p>Enter the password to continue.</p>
-<input id="pw" type="password" autocomplete="current-password" placeholder="Password" autofocus>
-<button type="submit" id="btn">Enter</button><div class="err" id="err"></div></form></div>
+<div class="wrap">
+ <form class="box" id="f"><h1>Skotidakis Indiana Simulations</h1><p>Enter the password to continue.</p>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Password" autofocus>
+  <button type="submit" id="btn">Enter</button><div class="err" id="err"></div></form>
+ <div class="box" id="menu"><h1>Skotidakis Indiana</h1><p>Choose a simulation</p>
+  <a class="card wait" id="plant" target="_blank" rel="noopener">Plant simulation and layout</a>
+  <a class="card wait" id="cold-store" target="_blank" rel="noopener">Cold store simulation</a>
+  <div class="err" id="err2"></div></div>
+</div>
 <script>
-var P={"s": "rv468FZ1vE3HF1mxUV+VTA==", "i": "vK+f16Rf2DaGTdhJ", "c": "+AyAnMGOB4WNEvbYzlGVeHmYSj7lyNdvnBOg1Bg2mcahignJHLKLLIGwbaYdwh3NtkX/zCWA2TS/jHaz+pW+V7b6b8yZUUYyYF5cl7Fz1gXzcwLUNzOgMmNr6mYs914HNV9wiDc32CNbV3q8kD/nySTpVWIfqvZZTjk5jsnRH42IASHi3+95uwR7Dx6KedZt5iMh8ucWy+Nt7NOZVI19SVcy1XiyX+PI1WJG/Lf71kGM2AeU30Xf4jcZoRKQa9xqcKn5RQaZ4dSl5LSKz/vIbu88cN8YNfwHuQ==", "n": 310000},MODE="menu",K="skotidakis-sim-pw";
+var M={"s": "b0nqBh4f3pZpk12WsAsPEg==", "n": 310000, "chk": {"i": "gG6hcuKU3NqRe3qp", "c": "r1NacY8jQS2pHkB25t1ylny0"}};
 function b(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
-async function open_(pw){
-  var km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
-  var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b(P.s),iterations:P.n,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
-  var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b(P.i)},key,b(P.c));
-  return new TextDecoder().decode(pt);
-}
-async function go(pw,quiet){
-  var e=document.getElementById("err"),btn=document.getElementById("btn");
-  btn.disabled=true;btn.textContent="Opening…";
+function dec(key,o){return crypto.subtle.decrypt({name:"AES-GCM",iv:b(o.i)},key,b(o.c))}
+async function load(key,name){
+  var el=document.getElementById(name),label=el.textContent;el.textContent="Loading "+label.toLowerCase()+"…";
   try{
-    var h=await open_(pw);
-    try{sessionStorage.setItem(K,pw)}catch(x){}
-    if(MODE==="menu"){document.getElementById("root").innerHTML=h}
-    else{document.open();document.write(h);document.close()}
-  }catch(x){
-    try{sessionStorage.removeItem(K)}catch(y){}
-    btn.disabled=false;btn.textContent="Enter";
-    if(!quiet)e.textContent="Wrong password. Please try again.";
-  }
+    var o=await (await fetch(name+".json",{cache:"no-cache"})).json();
+    var pt=await dec(key,o);
+    el.href=URL.createObjectURL(new Blob([pt],{type:"text/html"}));
+    el.classList.remove("wait");el.textContent=label;
+  }catch(x){el.textContent=label+" (failed to load, refresh the page)"}
 }
-document.getElementById("f").addEventListener("submit",function(ev){ev.preventDefault();go(document.getElementById("pw").value,false)});
-var saved=null;try{saved=sessionStorage.getItem(K)}catch(x){}
-if(saved)go(saved,true);
+document.getElementById("f").addEventListener("submit",async function(ev){
+  ev.preventDefault();
+  var e=document.getElementById("err"),btn=document.getElementById("btn");
+  if(!window.crypto||!crypto.subtle){e.textContent="Please open this link in Safari or Chrome.";return}
+  btn.disabled=true;btn.textContent="Opening…";e.textContent="";
+  try{
+    var km=await crypto.subtle.importKey("raw",new TextEncoder().encode(document.getElementById("pw").value),"PBKDF2",false,["deriveKey"]);
+    var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b(M.s),iterations:M.n,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+    await dec(key,M.chk);
+  }catch(x){btn.disabled=false;btn.textContent="Enter";e.textContent="Wrong password. Please try again.";return}
+  document.getElementById("f").style.display="none";document.getElementById("menu").style.display="block";
+  load(key,"plant");load(key,"cold-store");
+});
 </script></body></html>
