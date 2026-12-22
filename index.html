@@ -18,6 +18,8 @@ button,.card{display:block;width:100%;box-sizing:border-box;margin-top:12px;padd
 .card.wait{background:#3d5866;pointer-events:none}
 .err{color:#ff8a80;min-height:20px;margin-top:10px;font-size:14px}
 #menu{display:none}
+.sect{margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7f99a5}.sect.sep{margin-top:24px;padding-top:18px;border-top:1px solid #2f4a58}
+.card.off{background:#2b404c;color:#8a9ea8;cursor:not-allowed}.card small{display:block;font-size:12px;font-weight:500;margin-top:2px;color:#8a9ea8}
 .tip{display:none;margin-top:14px;padding:10px 12px;border-radius:8px;background:#0f1d25;color:#a9bcc4;font-size:14px;line-height:1.4}.tip b{color:#e8efe9}.ack{display:flex;align-items:center;gap:8px;margin-top:10px;color:#e8efe9;font-weight:600;cursor:pointer}.ack input{width:20px;height:20px;margin:0;accent-color:#4fae7f}button:disabled{opacity:.45;cursor:default}
 #frame{display:none;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#fff;z-index:10}
 #back{display:none;position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:auto;z-index:11;border:0;border-radius:999px;background:rgba(19,36,46,.85);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;padding:8px 12px;cursor:pointer;opacity:.85}
@@ -28,14 +30,17 @@ body.sim #frame{display:block}body.sim #back{display:inline-block}body.sim .wrap
   <input id="pw" type="password" autocomplete="current-password" placeholder="Password" autofocus>
   <button type="submit" id="btn">Enter</button><div class="err" id="err"></div>
   <div class="tip" id="tip">For full screen on iPhone or iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>, and open <b>Skotidakis Sims</b> from your home screen.<label class="ack"><input type="checkbox" id="ack"> I've read this</label></div></form>
- <div class="box" id="menu"><h1>Skotidakis Indiana</h1><p>Choose a simulation</p>
+ <div class="box" id="menu"><h1>Skotidakis Simulations</h1><p>Choose a simulation</p>
+  <div class="sect">Indiana project</div>
   <a class="card wait" id="plant" target="_blank" rel="opener">Plant simulation and layout</a>
   <a class="card wait" id="cold-store" target="_blank" rel="opener">Cold store simulation</a>
+  <div class="sect sep">St. Eugene plant</div>
+  <span class="card off" aria-disabled="true">St. Eugene plant<small>Coming soon</small></span>
   <div class="err" id="err2" style="color:#9fe0bd"></div></div>
 </div>
 <iframe id="frame" title="Simulation" allow="fullscreen"></iframe><button id="back" type="button">◀ Menu</button>
 <script>
-var M={"s": "nyfxpozhYRNH1kEstyqQrA==", "n": 310000, "chk": {"i": "T7HvnpzL7wdafat8", "c": "GWlY//OwymZ4nQvtUG6CnaaM"}};
+var M={"s": "nyfxpozhYRNH1kEstyqQrA==", "n": 310000, "chk": {"i": "EcuD9GUDBSWp85T9", "c": "qezPXvyJRv2dRmhQnbtbI3Yj"}};
 function b(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
 function dec(key,o){return crypto.subtle.decrypt({name:"AES-GCM",iv:b(o.i)},key,b(o.c))}
 var KEY=null,VER={};
