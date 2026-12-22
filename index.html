@@ -18,6 +18,7 @@ button,.card{display:block;width:100%;box-sizing:border-box;margin-top:12px;padd
 .card.wait{background:#3d5866;pointer-events:none}
 .err{color:#ff8a80;min-height:20px;margin-top:10px;font-size:14px}
 #menu{display:none}
+.tip{display:none;margin-top:14px;padding:10px 12px;border-radius:8px;background:#0f1d25;color:#a9bcc4;font-size:14px;line-height:1.4}.tip b{color:#e8efe9}.ack{display:flex;align-items:center;gap:8px;margin-top:10px;color:#e8efe9;font-weight:600;cursor:pointer}.ack input{width:20px;height:20px;margin:0;accent-color:#4fae7f}button:disabled{opacity:.45;cursor:default}
 #frame{display:none;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;background:#fff;z-index:10}
 #back{display:none;position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:auto;z-index:11;border:0;border-radius:999px;background:rgba(19,36,46,.85);color:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;padding:8px 12px;cursor:pointer;opacity:.85}
 body.sim #frame{display:block}body.sim #back{display:inline-block}body.sim .wrap{display:none}
@@ -25,7 +26,8 @@ body.sim #frame{display:block}body.sim #back{display:inline-block}body.sim .wrap
 <div class="wrap">
  <form class="box" id="f"><h1>Skotidakis Indiana Simulations</h1><p>Enter the password to continue.</p>
   <input id="pw" type="password" autocomplete="current-password" placeholder="Password" autofocus>
-  <button type="submit" id="btn">Enter</button><div class="err" id="err"></div></form>
+  <button type="submit" id="btn">Enter</button><div class="err" id="err"></div>
+  <div class="tip" id="tip">For full screen on iPhone or iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>, and open <b>Skotidakis Sims</b> from your home screen.<label class="ack"><input type="checkbox" id="ack"> I've read this</label></div></form>
  <div class="box" id="menu"><h1>Skotidakis Indiana</h1><p>Choose a simulation</p>
   <a class="card wait" id="plant" target="_blank" rel="opener">Plant simulation and layout</a>
   <a class="card wait" id="cold-store" target="_blank" rel="opener">Cold store simulation</a>
@@ -33,10 +35,14 @@ body.sim #frame{display:block}body.sim #back{display:inline-block}body.sim .wrap
 </div>
 <iframe id="frame" title="Simulation" allow="fullscreen"></iframe><button id="back" type="button">◀ Menu</button>
 <script>
-var M={"s": "nyfxpozhYRNH1kEstyqQrA==", "n": 310000, "chk": {"i": "qIYWRzwQZsOsDPIG", "c": "gI4koLlvdXwiuPHvBP31kEWo"}};
+var M={"s": "nyfxpozhYRNH1kEstyqQrA==", "n": 310000, "chk": {"i": "T7HvnpzL7wdafat8", "c": "GWlY//OwymZ4nQvtUG6CnaaM"}};
 function b(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
 function dec(key,o){return crypto.subtle.decrypt({name:"AES-GCM",iv:b(o.i)},key,b(o.c))}
 var KEY=null,VER={};
+(function(){var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+ var app=(navigator.standalone===true)||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+ if(ios&&!app){document.getElementById("tip").style.display="block";var b=document.getElementById("btn"),a=document.getElementById("ack");
+   b.disabled=true;a.addEventListener("change",function(){b.disabled=!a.checked})}})();
 var APP=(window.navigator.standalone===true)||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
 function showSim(u){var f=document.getElementById("frame");f.src=u;document.body.classList.add("sim")}
 document.getElementById("back").addEventListener("click",function(){document.body.classList.remove("sim");document.getElementById("frame").src="about:blank"});
@@ -69,6 +75,7 @@ window.addEventListener("message",async function(ev){
 document.getElementById("f").addEventListener("submit",async function(ev){
   ev.preventDefault();
   var e=document.getElementById("err"),btn=document.getElementById("btn");
+  if(document.getElementById("tip").style.display==="block"&&!document.getElementById("ack").checked){e.textContent="Please tick the box to confirm you read the tip.";return}
   if(!window.crypto||!crypto.subtle){e.textContent="Please open this link in Safari or Chrome.";return}
   btn.disabled=true;btn.textContent="Opening…";e.textContent="";
   try{
