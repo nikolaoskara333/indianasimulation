@@ -40,7 +40,7 @@ body.sim #frame{display:block}body.sim #back{display:inline-block}body.sim .wrap
 </div>
 <iframe id="frame" title="Simulation" allow="fullscreen"></iframe><button id="back" type="button">◀ Menu</button>
 <script>
-var M={"s": "nyfxpozhYRNH1kEstyqQrA==", "n": 310000, "chk": {"i": "JYSnTHDJU6DueKZ7", "c": "ovuqCz3NKHI8f2igpHwegGes"}};
+var M={"s": "nyfxpozhYRNH1kEstyqQrA==", "n": 310000, "chk": {"i": "3nd7HSRj0ojrMN0h", "c": "2V8bqRRDE8oQWtWKOKJnpLak"}};
 function b(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
 function dec(key,o){return crypto.subtle.decrypt({name:"AES-GCM",iv:b(o.i)},key,b(o.c))}
 var KEY=null,VER={};
@@ -49,7 +49,7 @@ var KEY=null,VER={};
  if(ios&&!app){document.getElementById("tip").style.display="block";var b=document.getElementById("btn"),a=document.getElementById("ack");
    b.disabled=true;a.addEventListener("change",function(){b.disabled=!a.checked})}})();
 var APP=(window.navigator.standalone===true)||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
-function showSim(u){var f=document.getElementById("frame");f.src=u;document.body.classList.add("sim")}
+function showSim(u){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();var f=document.getElementById("frame");f.src=u;document.body.classList.add("sim")}
 document.getElementById("back").addEventListener("click",function(){document.body.classList.remove("sim");document.getElementById("frame").src="about:blank"});
 ["plant","cold-store"].forEach(function(n){document.getElementById(n).addEventListener("click",function(ev){
   if(!APP)return;ev.preventDefault();var el=document.getElementById(n);if(el.href&&!el.classList.contains("wait"))showSim(el.href)})});
@@ -88,7 +88,7 @@ document.getElementById("f").addEventListener("submit",async function(ev){
     var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b(M.s),iterations:M.n,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
     await dec(key,M.chk);
   }catch(x){btn.disabled=false;btn.textContent="Enter";e.textContent="Wrong password. Please try again.";return}
-  document.getElementById("f").style.display="none";document.getElementById("menu").style.display="block";
+  var pwi=document.getElementById("pw");pwi.blur();pwi.value="";pwi.disabled=true;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();document.getElementById("f").style.display="none";document.getElementById("menu").style.display="block";
   KEY=key;VER=(await versions())||{};load("plant");load("cold-store");setInterval(poll,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)poll()});
 });
 </script></body></html>
