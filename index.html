@@ -35,12 +35,12 @@ body.sim #frame{display:block}body.sim #back{display:inline-block}body.sim .wrap
   <a class="card wait" id="plant" target="_blank" rel="opener">Plant simulation and layout (BETA)</a>
   <a class="card wait" id="cold-store" target="_blank" rel="opener">Cold store simulation</a>
   <div class="sect sep">St. Eugene plant</div>
-  <span class="card off" aria-disabled="true">St. Eugene plant<small>Coming soon</small></span>
+  <a class="card wait" id="eugene" target="_blank" rel="opener">St. Eugene plant simulation</a>
   <div class="err" id="err2" style="color:#9fe0bd"></div></div>
 </div>
 <iframe id="frame" title="Simulation" allow="fullscreen"></iframe><button id="back" type="button">◀ Menu</button>
 <script>
-var M={"s": "nyfxpozhYRNH1kEstyqQrA==", "n": 310000, "chk": {"i": "WPsgw48y27IaQomz", "c": "E3yBFvD0Pixnv+YX1QHtiHxD"}};
+var M={"s": "nyfxpozhYRNH1kEstyqQrA==", "n": 310000, "chk": {"i": "wMnVS8wDcd9jBVKn", "c": "jwK7GGwWihP7HwwjYL6xmoI9"}};
 function b(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
 function dec(key,o){return crypto.subtle.decrypt({name:"AES-GCM",iv:b(o.i)},key,b(o.c))}
 var KEY=null,VER={};
@@ -51,7 +51,7 @@ var KEY=null,VER={};
 var APP=(window.navigator.standalone===true)||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
 function showSim(u){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();var f=document.getElementById("frame");f.src=u;document.body.classList.add("sim")}
 document.getElementById("back").addEventListener("click",function(){document.body.classList.remove("sim");document.getElementById("frame").src="about:blank"});
-["plant","cold-store"].forEach(function(n){document.getElementById(n).addEventListener("click",function(ev){
+["plant","cold-store","eugene"].forEach(function(n){document.getElementById(n).addEventListener("click",function(ev){
   if(!APP)return;ev.preventDefault();var el=document.getElementById(n);if(el.href&&!el.classList.contains("wait"))showSim(el.href)})});
 function base(){return location.href.replace(/[?#].*$/,"").replace(/[^\/]*$/,"")}
 async function build(name){
@@ -89,6 +89,6 @@ document.getElementById("f").addEventListener("submit",async function(ev){
     await dec(key,M.chk);
   }catch(x){btn.disabled=false;btn.textContent="Enter";e.textContent="Wrong password. Please try again.";return}
   var pwi=document.getElementById("pw");pwi.blur();pwi.value="";pwi.disabled=true;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();document.getElementById("f").style.display="none";document.getElementById("menu").style.display="block";
-  KEY=key;VER=(await versions())||{};load("plant");load("cold-store");setInterval(poll,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)poll()});
+  KEY=key;VER=(await versions())||{};load("plant");load("cold-store");load("eugene");setInterval(poll,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)poll()});
 });
 </script></body></html>
